@@ -1,12 +1,16 @@
+import nodeTest from 'node:test';
+import assert from 'node:assert/strict';
+import {Linter} from 'eslint';
 import {getTester, parsers} from './utils/test.js';
 
-const {test} = getTester(import.meta);
+const {ruleId, rule, test} = getTester(import.meta);
 
 const withAssert = code => `import assert from 'node:assert';\n${code}`;
 const withStrictAssert = code => `import assert from 'node:assert/strict';\n${code}`;
 const withNamedImport = (methods, code) => `import {${methods}} from 'node:assert';\n${code}`;
 const withNamedStrictImport = (methods, code) => `import {${methods}} from 'node:assert/strict';\n${code}`;
 const withTest = code => `import test from 'node:test';\n${code}`;
+const typeScriptGuard = withStrictAssert('function lower(value: unknown) {\n\tassert.ok(typeof value === \'string\');\n\treturn value.toLowerCase();\n}');
 
 test.snapshot({
 	valid: [
@@ -44,6 +48,56 @@ test.snapshot({
 
 		// `.assert.ok` on a non-context object — not a test context, so not rewritten
 		'import test from \'node:test\';\ntest(\'t\', () => { const db = makeDb(); db.assert.ok(a === b); });',
+
+		// TypeScript comparisons can narrow types, so the rule skips this guard in each TypeScript extension.
+		...[
+			'file.ts',
+			'file.mts',
+			'file.cts',
+			'file.tsx',
+		].map(filename => ({
+			code: typeScriptGuard,
+			filename,
+			languageOptions: {parser: parsers.typescript},
+		})),
+		{
+			code: withAssert('assert.ok(x !== undefined);\nx.toLowerCase();'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: withAssert('assert(x != null);'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: withAssert('assert.ok(x == \'a\');'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: `// @ts-check\n${withStrictAssert('/** @param {string | undefined} value */\nfunction lower(value) { assert.ok(value !== undefined); return value.toLowerCase(); }')}`,
+			filename: 'file.js',
+		},
+		{
+			code: `// @ts-check\n${withStrictAssert('/** @param {unknown} value */\nfunction lower(value) {\n\tassert.ok(typeof value === \'string\');\n\treturn value.toLowerCase();\n}')}`,
+			filename: 'file.js',
+		},
+		{
+			code: withAssert('assert.ok(isString(value) === true);\nassert.ok(read?.() === \'ready\');\nassert.ok(result.kind === \'ready\');'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: withAssert('function verify(undefined: string | number) { assert.ok(read() === undefined); }'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: withTest('test(\'guard\', t => { t.assert.ok(result.value !== undefined); result.value.toUpperCase(); });'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
 	],
 	invalid: [
 		// Bare assert
@@ -156,5 +210,52 @@ test.snapshot({
 		withAssert('assert.ok(Number.parseFloat(input) != expected);'),
 		// A computed member is left to the runtime, and is fixed
 		withAssert('assert.ok(value === Number[key]);'),
+		// A directive after the first statement does not opt the file into TypeScript checking.
+		{
+			code: withAssert('// @ts-check\nassert.ok(x !== undefined);'),
+			filename: 'file.js',
+		},
+		{
+			code: withAssert('assert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === \'ready\');'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+		},
+		{
+			code: `// @ts-check\n${withTest('test(\'status\', t => { t.assert.ok(response.status === 200); });')}`,
+			filename: 'file.js',
+		},
+		{
+			code: typeScriptGuard,
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
+		{
+			code: `// @ts-check\n${withAssert('assert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected);')}`,
+			filename: 'file.js',
+			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
+		{
+			code: withAssert('assert.ok(value === 0);\nassert.ok(actual === /* note */ expected);'),
+			filename: 'file.ts',
+			languageOptions: {parser: parsers.typescript},
+			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
+		{
+			code: withAssert('assert.ok(x !== undefined);'),
+			filename: 'file.js',
+			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
 	],
+});
+
+nodeTest('uses the virtual TypeScript filename and preserves narrowing', () => {
+	const messages = new Linter().verify(typeScriptGuard, {
+		files: ['**/*.ts'],
+		languageOptions: {parser: parsers.typescript.implementation},
+		plugins: {'rule-to-test': {rules: {[ruleId]: rule}}},
+		rules: {[`rule-to-test/${ruleId}`]: 'error'},
+	}, {filename: 'readme.md/0.ts', physicalFilename: 'readme.md'});
+
+	assert.deepEqual(messages, []);
 });

@@ -143,7 +143,7 @@ The example scopes the plugin to JavaScript files. Add TypeScript extensions onl
 | [prefer-async-await](docs/rules/prefer-async-await.md)                                           | Prefer async/await over returning a Promise.                                                               | ✅    |    |    |
 | [prefer-context-mock](docs/rules/prefer-context-mock.md)                                         | Prefer the test context `t.mock` over the global `mock`.                                                   | ✅    |    |    |
 | [prefer-diagnostic](docs/rules/prefer-diagnostic.md)                                             | Prefer the test context `diagnostic()` over `console` inside tests.                                        |      |    | 💡 |
-| [prefer-equality-assertion](docs/rules/prefer-equality-assertion.md)                             | Prefer an equality assertion over a truthiness assertion on a comparison.                                  | ✅ ☑️ | 🔧 |    |
+| [prefer-equality-assertion](docs/rules/prefer-equality-assertion.md)                             | Prefer an equality assertion over a truthiness assertion on a comparison.                                  | ✅ ☑️ | 🔧 | 💡 |
 | [prefer-hooks-on-top](docs/rules/prefer-hooks-on-top.md)                                         | Require hooks to be declared before the tests in their scope.                                              | ✅    |    |    |
 | [prefer-lowercase-title](docs/rules/prefer-lowercase-title.md)                                   | Enforce lowercase test titles.                                                                             |      | 🔧 |    |
 | [prefer-mock-accessor](docs/rules/prefer-mock-accessor.md)                                       | Prefer `mock.getter()` and `mock.setter()` over `mock.method()` with accessor options.                     | ✅    | 🔧 |    |
@@ -202,3 +202,4 @@ export default defineConfig([
 - [eslint-package-json](https://github.com/sindresorhus/eslint-package-json) — Powerful ESLint rules for `package.json`.
 - [eslint-plugin-ava](https://github.com/avajs/eslint-plugin-ava) — ESLint rules for AVA.
 - [test-extras](https://github.com/sindresorhus/test-extras) — Assertions and utilities that make `node:test` better.
+- [eslint-soml](https://github.com/soml-lang/eslint-soml) — ESLint rules for SOML config files.

@@ -3,15 +3,24 @@ import {
 	parseSupportedAssertionCall,
 	createContextTracker,
 } from './utils/node-test.js';
-import {isMemberExpression} from './ast/index.js';
-import {isParenthesized, getParenthesizedRange} from './utils/index.js';
+import {isBooleanLiteral, isMemberExpression} from './ast/index.js';
+import {
+	isParenthesized,
+	getParenthesizedRange,
+	isUnshadowedGlobal,
+	skipExpressionWrappers,
+} from './utils/index.js';
 import unwrapTypeScriptExpression from './utils/unwrap-typescript-expression.js';
 import {getConstantInitializer} from './utils/is-primitive.js';
 
 const MESSAGE_ID = 'prefer-equality-assertion';
+const SUGGESTION_ID = 'prefer-equality-assertion/suggestion';
+const NARROWING_SUGGESTION_ID = 'prefer-equality-assertion/narrowing-suggestion';
 
 const messages = {
 	[MESSAGE_ID]: 'Prefer `{{replacement}}` over `{{method}}` with a `{{operator}}` comparison for a clearer failure message.',
+	[SUGGESTION_ID]: 'Replace with `{{replacement}}`.',
+	[NARROWING_SUGGESTION_ID]: 'Replace with `{{replacement}}` (may affect type narrowing).',
 };
 
 // Comparison operators and the assertion that preserves their semantics.
@@ -23,6 +32,33 @@ const OPERATOR_TO_METHOD = new Map([
 ]);
 
 const isStrictOperator = operator => operator === '===' || operator === '!==';
+
+const isTypeScriptFile = filename => /\.(?:ts|mts|cts|tsx)$/i.test(filename);
+
+// A comparison with a boolean literal can use the other operand as a type guard. An optional chain can narrow its receiver.
+function isNonNarrowingOperand(node, context) {
+	node = unwrapTypeScriptExpression(node);
+	return (node.type === 'Literal' && !isBooleanLiteral(node))
+		|| (node.type === 'CallExpression' && !node.optional)
+		|| node.type === 'AwaitExpression'
+		|| isUnshadowedGlobal(node, 'undefined', context);
+}
+
+function getTypeScriptSuggestionId(node, comparison, callback, context) {
+	// A final direct statement leaves no later code in the callback that could rely on the assertion's narrowing.
+	const statement = skipExpressionWrappers(node.parent);
+	if (
+		callback?.body.type === 'BlockStatement'
+		&& statement.type === 'ExpressionStatement'
+		&& callback.body.body.at(-1) === statement
+	) {
+		return SUGGESTION_ID;
+	}
+
+	return isNonNarrowingOperand(comparison.left, context) && isNonNarrowingOperand(comparison.right, context)
+		? SUGGESTION_ID
+		: NARROWING_SUGGESTION_ID;
+}
 
 const isNumericLiteral = node => node?.type === 'Literal' && typeof node.value === 'number';
 
@@ -99,6 +135,13 @@ const create = context => {
 		return;
 	}
 
+	// `assert.ok()` can narrow types using the full comparison. Of the replacements, only `strictEqual` is an assertion signature, and it can still lose narrowing. https://github.com/sindresorhus/eslint-node-test/issues/41
+	// The opt-in offers manual suggestions because a rewrite can change narrowing.
+	// Use the virtual filename for Markdown code blocks and look for `@ts-check` before the first statement in JavaScript.
+	const isTypeChecked = isTypeScriptFile(context.filename)
+		|| sourceCode.getCommentsBefore(sourceCode.ast.body[0]).some(comment => comment.type === 'Line' && /^\/?\s*@ts-check(?:[\s:]|$)/i.test(comment.value));
+	const {checkPotentiallyNarrowingComparisons} = context.options[0];
+
 	const tracker = createContextTracker(imports, {trackHooks: true});
 
 	context.on('CallExpression', node => {
@@ -132,6 +175,13 @@ const create = context => {
 			return;
 		}
 
+		const suggestionMessageId = isTypeChecked
+			? getTypeScriptSuggestionId(node, argument, tracker.currentCallback(), context)
+			: undefined;
+		if (suggestionMessageId === NARROWING_SUGGESTION_ID && !checkPotentiallyNarrowingComparisons) {
+			return;
+		}
+
 		// A TypeScript wrapper on the callee (`assert!`, `(assert as any)`) is not part of the assert call, so rewrite the callee inside it and leave the wrapper in place.
 		const callee = unwrapTypeScriptExpression(node.callee);
 		const method = callee.type === 'MemberExpression' ? callee.property.name : 'ok';
@@ -150,13 +200,13 @@ const create = context => {
 			isBareNamedImport
 			|| isParenthesized(argument, context)
 			|| sourceCode.getCommentsInside(argument).length > 0
-			// The replacement is not always equivalent to the operator: `===`/`!==` are SameValue-zero while `strictEqual`/`notStrictEqual` are `Object.is` (differ on `NaN` and `±0`), and `equal`/`notEqual` treat `NaN` as equal to itself while `==`/`!=` do not. When an operand would make the rewrite flip the assertion's outcome, it is only reported.
+			// The replacement is not always equivalent to the operator: `strictEqual`/`notStrictEqual` use `Object.is`, which differs from `===`/`!==` on `NaN` and `±0`, and `equal`/`notEqual` treat `NaN` as equal to itself while `==`/`!=` do not. When an operand would make the rewrite flip the assertion's outcome, it is only reported.
 			|| operandDivergesFromReplacement(argument.operator, argument.left, argument.right, context)
 		) {
 			return problem;
 		}
 
-		problem.fix = function * (fixer) {
+		const fix = function * (fixer) {
 			// `assert.ok(…)` / `t.assert.ok(…)` rewrite just the method, while the bare
 			// `assert(…)` namespace function becomes `assert.strictEqual(…)`.
 			yield callee.type === 'MemberExpression'
@@ -169,6 +219,16 @@ const create = context => {
 			const rightStart = getParenthesizedRange(argument.right, context)[0];
 			yield fixer.replaceTextRange([leftEnd, rightStart], ', ');
 		};
+
+		if (suggestionMessageId) {
+			problem.suggest = [{
+				messageId: suggestionMessageId,
+				data: {replacement},
+				fix,
+			}];
+		} else {
+			problem.fix = fix;
+		}
 
 		return problem;
 	});
@@ -188,7 +248,20 @@ const config = {
 			recommended: 'unopinionated',
 		},
 		fixable: 'code',
-		schema: [],
+		hasSuggestions: true,
+		schema: [
+			{
+				type: 'object',
+				properties: {
+					checkPotentiallyNarrowingComparisons: {
+						type: 'boolean',
+						description: 'Also report comparisons that may affect type narrowing in TypeScript and `// @ts-check` files.',
+					},
+				},
+				additionalProperties: false,
+			},
+		],
+		defaultOptions: [{checkPotentiallyNarrowingComparisons: false}],
 		messages,
 		languages: ['js/js'],
 	},
