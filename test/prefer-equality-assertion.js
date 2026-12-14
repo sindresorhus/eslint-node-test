@@ -1,5 +1,6 @@
 import nodeTest from 'node:test';
 import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 import {Linter} from 'eslint';
 import {getTester, parsers} from './utils/test.js';
 
@@ -45,6 +46,23 @@ test.snapshot({
 		withAssert('assert.strict(a == b);'),
 		withNamedImport('strict as strictAssert', 'strictAssert.ok(a != b);'),
 		withNamedImport('strict as strictAssert', 'strictAssert(a == b);'),
+
+		withAssert('assert.ok(actual !== null);'),
+		withAssert('assert.ok(undefined !== readValue());'),
+		withAssert('assert.ok(readValue() != void 0);'),
+		{
+			code: `// @ts-check\n${withTest('test(\'presence\', t => { t.assert.ok(readValue() !== undefined); });')}`,
+			filename: 'file.js',
+			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
+		{
+			code: withStrictAssert('/** @param {unknown} value */\nfunction lower(value) { assert.ok(typeof value === \'string\'); return value.toLowerCase(); }'),
+			filename: fileURLToPath(new URL('fixtures/check-js/inline.js', import.meta.url)),
+			languageOptions: {
+				parser: parsers.typescriptWithTypes,
+				parserOptions: {tsconfigRootDir: fileURLToPath(new URL('fixtures/check-js/', import.meta.url))},
+			},
+		},
 
 		// `.assert.ok` on a non-context object — not a test context, so not rewritten
 		'import test from \'node:test\';\ntest(\'t\', () => { const db = makeDb(); db.assert.ok(a === b); });',
@@ -212,11 +230,11 @@ test.snapshot({
 		withAssert('assert.ok(value === Number[key]);'),
 		// A directive after the first statement does not opt the file into TypeScript checking.
 		{
-			code: withAssert('// @ts-check\nassert.ok(x !== undefined);'),
+			code: withAssert('// @ts-check\nassert.ok(x !== expected);'),
 			filename: 'file.js',
 		},
 		{
-			code: withAssert('assert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === \'ready\');'),
+			code: withAssert('assert.ok(readStatus() === 200);\nassert.ok(getValue() !== \'empty\');\nassert.ok(await readTitle() === \'ready\');'),
 			filename: 'file.ts',
 			languageOptions: {parser: parsers.typescript},
 		},
@@ -231,7 +249,7 @@ test.snapshot({
 			options: [{checkPotentiallyNarrowingComparisons: true}],
 		},
 		{
-			code: `// @ts-check\n${withAssert('assert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected);')}`,
+			code: `// @ts-check\n${withAssert('assert.ok(value !== expected);\nassert.ok(actual == expected);\nassert.ok(actual != expected);')}`,
 			filename: 'file.js',
 			options: [{checkPotentiallyNarrowingComparisons: true}],
 		},
@@ -242,9 +260,19 @@ test.snapshot({
 			options: [{checkPotentiallyNarrowingComparisons: true}],
 		},
 		{
-			code: withAssert('assert.ok(x !== undefined);'),
+			code: withAssert('assert.ok(x !== expected);'),
 			filename: 'file.js',
 			options: [{checkPotentiallyNarrowingComparisons: true}],
+		},
+		withAssert('assert.ok(actual === undefined);'),
+		withAssert('function verify(undefined) { assert.ok(actual !== undefined); }'),
+		withAssert('const message = (...values) => JSON.stringify(values);\nassert.ok(actual === expected, message);'),
+		withAssert('assert.ok(actual === expected, ...messages);'),
+		withAssert('assert.ok(actual === expected, undefined);\nassert.ok(actual === expected, null);'),
+		withAssert('const message = \'Expected %s\';\nassert.ok(actual === expected, message, expected);'),
+		{
+			code: `// @ts-check\n${withAssert('assert.ok(readStatus() === 200, () => \'Unexpected response\');')}`,
+			filename: 'file.js',
 		},
 	],
 });

@@ -920,89 +920,89 @@ Output:
 
 `;
 
-exports[`prefer-equality-assertion > invalid(55): import assert from 'node:assert';\n// @ts-check\nassert.ok(x !== undefined); 1`] = `
+exports[`prefer-equality-assertion > invalid(55): import assert from 'node:assert';\n// @ts-check\nassert.ok(x !== expected); 1`] = `
 
 Filename: file.js
 
   1 | import assert from 'node:assert';
   2 | // @ts-check
-  3 | assert.ok(x !== undefined);
+  3 | assert.ok(x !== expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(55): import assert from 'node:assert';\n// @ts-check\nassert.ok(x !== undefined); 2`] = `
+exports[`prefer-equality-assertion > invalid(55): import assert from 'node:assert';\n// @ts-check\nassert.ok(x !== expected); 2`] = `
 
 Message:
   1 | import assert from 'node:assert';
   2 | // @ts-check
-> 3 | assert.ok(x !== undefined);
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
+> 3 | assert.ok(x !== expected);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
 
 Output:
   1 | import assert from 'node:assert';
   2 | // @ts-check
-  3 | assert.notStrictEqual(x, undefined);
+  3 | assert.notStrictEqual(x, expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === 'ready'); 1`] = `
+exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== 'empty');\nassert.ok(await readTitle() === 'ready'); 1`] = `
 
 Filename: file.ts
 
   1 | import assert from 'node:assert';
   2 | assert.ok(readStatus() === 200);
-  3 | assert.ok(getValue() !== undefined);
+  3 | assert.ok(getValue() !== 'empty');
   4 | assert.ok(await readTitle() === 'ready');
 
 `;
 
-exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === 'ready'); 2`] = `
+exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== 'empty');\nassert.ok(await readTitle() === 'ready'); 2`] = `
 
 Message:
   1 | import assert from 'node:assert';
 > 2 | assert.ok(readStatus() === 200);
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
-  3 | assert.ok(getValue() !== undefined);
+  3 | assert.ok(getValue() !== 'empty');
   4 | assert.ok(await readTitle() === 'ready');
 
 Suggestion 1/1: Replace with \`strictEqual\`.:
   1 | import assert from 'node:assert';
   2 | assert.strictEqual(readStatus(), 200);
-  3 | assert.ok(getValue() !== undefined);
+  3 | assert.ok(getValue() !== 'empty');
   4 | assert.ok(await readTitle() === 'ready');
 
 `;
 
-exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === 'ready'); 3`] = `
+exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== 'empty');\nassert.ok(await readTitle() === 'ready'); 3`] = `
 
 Message:
   1 | import assert from 'node:assert';
   2 | assert.ok(readStatus() === 200);
-> 3 | assert.ok(getValue() !== undefined);
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
+> 3 | assert.ok(getValue() !== 'empty');
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
   4 | assert.ok(await readTitle() === 'ready');
 
 Suggestion 1/1: Replace with \`notStrictEqual\`.:
   1 | import assert from 'node:assert';
   2 | assert.ok(readStatus() === 200);
-  3 | assert.notStrictEqual(getValue(), undefined);
+  3 | assert.notStrictEqual(getValue(), 'empty');
   4 | assert.ok(await readTitle() === 'ready');
 
 `;
 
-exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== undefined);\nassert.ok(await readTitle() === 'ready'); 4`] = `
+exports[`prefer-equality-assertion > invalid(56): import assert from 'node:assert';\nassert.ok(readStatus() === 200);\nassert.ok(getValue() !== 'empty');\nassert.ok(await readTitle() === 'ready'); 4`] = `
 
 Message:
   1 | import assert from 'node:assert';
   2 | assert.ok(readStatus() === 200);
-  3 | assert.ok(getValue() !== undefined);
+  3 | assert.ok(getValue() !== 'empty');
 > 4 | assert.ok(await readTitle() === 'ready');
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
 
 Suggestion 1/1: Replace with \`strictEqual\`.:
   1 | import assert from 'node:assert';
   2 | assert.ok(readStatus() === 200);
-  3 | assert.ok(getValue() !== undefined);
+  3 | assert.ok(getValue() !== 'empty');
   4 | assert.strictEqual(await readTitle(), 'ready');
 
 `;
@@ -1067,7 +1067,7 @@ Suggestion 1/1: Replace with \`strictEqual\` (may affect type narrowing).:
 
 `;
 
-exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 1`] = `
+exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== expected);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 1`] = `
 
 Filename: file.js
 
@@ -1077,37 +1077,37 @@ Options:
 Code:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.ok(value !== undefined);
+  3 | assert.ok(value !== expected);
   4 | assert.ok(actual == expected);
   5 | assert.ok(actual != expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 2`] = `
+exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== expected);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 2`] = `
 
 Message:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-> 3 | assert.ok(value !== undefined);
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
+> 3 | assert.ok(value !== expected);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
   4 | assert.ok(actual == expected);
   5 | assert.ok(actual != expected);
 
 Suggestion 1/1: Replace with \`notStrictEqual\` (may affect type narrowing).:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.notStrictEqual(value, undefined);
+  3 | assert.notStrictEqual(value, expected);
   4 | assert.ok(actual == expected);
   5 | assert.ok(actual != expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 3`] = `
+exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== expected);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 3`] = `
 
 Message:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.ok(value !== undefined);
+  3 | assert.ok(value !== expected);
 > 4 | assert.ok(actual == expected);
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`equal\` over \`ok\` with a \`==\` comparison for a clearer failure message.
   5 | assert.ok(actual != expected);
@@ -1115,18 +1115,18 @@ Message:
 Suggestion 1/1: Replace with \`equal\` (may affect type narrowing).:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.ok(value !== undefined);
+  3 | assert.ok(value !== expected);
   4 | assert.equal(actual, expected);
   5 | assert.ok(actual != expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== undefined);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 4`] = `
+exports[`prefer-equality-assertion > invalid(59): // @ts-check\nimport assert from 'node:assert';\nassert.ok(value !== expected);\nassert.ok(actual == expected);\nassert.ok(actual != expected); 4`] = `
 
 Message:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.ok(value !== undefined);
+  3 | assert.ok(value !== expected);
   4 | assert.ok(actual == expected);
 > 5 | assert.ok(actual != expected);
     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notEqual\` over \`ok\` with a \`!=\` comparison for a clearer failure message.
@@ -1134,7 +1134,7 @@ Message:
 Suggestion 1/1: Replace with \`notEqual\` (may affect type narrowing).:
   1 | // @ts-check
   2 | import assert from 'node:assert';
-  3 | assert.ok(value !== undefined);
+  3 | assert.ok(value !== expected);
   4 | assert.ok(actual == expected);
   5 | assert.notEqual(actual, expected);
 
@@ -1194,7 +1194,7 @@ Message:
 
 `;
 
-exports[`prefer-equality-assertion > invalid(61): import assert from 'node:assert';\nassert.ok(x !== undefined); 1`] = `
+exports[`prefer-equality-assertion > invalid(61): import assert from 'node:assert';\nassert.ok(x !== expected); 1`] = `
 
 Filename: file.js
 
@@ -1203,20 +1203,165 @@ Options:
 
 Code:
   1 | import assert from 'node:assert';
-  2 | assert.ok(x !== undefined);
+  2 | assert.ok(x !== expected);
 
 `;
 
-exports[`prefer-equality-assertion > invalid(61): import assert from 'node:assert';\nassert.ok(x !== undefined); 2`] = `
+exports[`prefer-equality-assertion > invalid(61): import assert from 'node:assert';\nassert.ok(x !== expected); 2`] = `
 
 Message:
   1 | import assert from 'node:assert';
-> 2 | assert.ok(x !== undefined);
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
+> 2 | assert.ok(x !== expected);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
 
 Output:
   1 | import assert from 'node:assert';
-  2 | assert.notStrictEqual(x, undefined);
+  2 | assert.notStrictEqual(x, expected);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(62): import assert from 'node:assert';\nassert.ok(actual === undefined); 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | assert.ok(actual === undefined);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(62): import assert from 'node:assert';\nassert.ok(actual === undefined); 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+> 2 | assert.ok(actual === undefined);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+
+Output:
+  1 | import assert from 'node:assert';
+  2 | assert.strictEqual(actual, undefined);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(63): import assert from 'node:assert';\nfunction verify(undefined) { assert.ok(actual !== undefined); } 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | function verify(undefined) { assert.ok(actual !== undefined); }
+
+`;
+
+exports[`prefer-equality-assertion > invalid(63): import assert from 'node:assert';\nfunction verify(undefined) { assert.ok(actual !== undefined); } 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+> 2 | function verify(undefined) { assert.ok(actual !== undefined); }
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`notStrictEqual\` over \`ok\` with a \`!==\` comparison for a clearer failure message.
+
+Output:
+  1 | import assert from 'node:assert';
+  2 | function verify(undefined) { assert.notStrictEqual(actual, undefined); }
+
+`;
+
+exports[`prefer-equality-assertion > invalid(64): import assert from 'node:assert';\nconst message = (...values) => JSON.stringify(values);\nassert.ok(actual === expected, message); 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | const message = (...values) => JSON.stringify(values);
+  3 | assert.ok(actual === expected, message);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(64): import assert from 'node:assert';\nconst message = (...values) => JSON.stringify(values);\nassert.ok(actual === expected, message); 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+  2 | const message = (...values) => JSON.stringify(values);
+> 3 | assert.ok(actual === expected, message);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+
+`;
+
+exports[`prefer-equality-assertion > invalid(65): import assert from 'node:assert';\nassert.ok(actual === expected, ...messages); 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | assert.ok(actual === expected, ...messages);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(65): import assert from 'node:assert';\nassert.ok(actual === expected, ...messages); 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+> 2 | assert.ok(actual === expected, ...messages);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+
+`;
+
+exports[`prefer-equality-assertion > invalid(66): import assert from 'node:assert';\nassert.ok(actual === expected, undefined);\nassert.ok(actual === expected, null); 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | assert.ok(actual === expected, undefined);
+  3 | assert.ok(actual === expected, null);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(66): import assert from 'node:assert';\nassert.ok(actual === expected, undefined);\nassert.ok(actual === expected, null); 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+> 2 | assert.ok(actual === expected, undefined);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+  3 | assert.ok(actual === expected, null);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(66): import assert from 'node:assert';\nassert.ok(actual === expected, undefined);\nassert.ok(actual === expected, null); 3`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+  2 | assert.ok(actual === expected, undefined);
+> 3 | assert.ok(actual === expected, null);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+
+`;
+
+exports[`prefer-equality-assertion > invalid(67): import assert from 'node:assert';\nconst message = 'Expected %s';\nassert.ok(actual === expected, message, expected); 1`] = `
+
+  1 | import assert from 'node:assert';
+  2 | const message = 'Expected %s';
+  3 | assert.ok(actual === expected, message, expected);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(67): import assert from 'node:assert';\nconst message = 'Expected %s';\nassert.ok(actual === expected, message, expected); 2`] = `
+
+Message:
+  1 | import assert from 'node:assert';
+  2 | const message = 'Expected %s';
+> 3 | assert.ok(actual === expected, message, expected);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
+
+Output:
+  1 | import assert from 'node:assert';
+  2 | const message = 'Expected %s';
+  3 | assert.strictEqual(actual, expected, message, expected);
+
+`;
+
+exports[`prefer-equality-assertion > invalid(68): // @ts-check\nimport assert from 'node:assert';\nassert.ok(readStatus() === 200, () => 'Unexpected response'); 1`] = `
+
+Filename: file.js
+
+  1 | // @ts-check
+  2 | import assert from 'node:assert';
+  3 | assert.ok(readStatus() === 200, () => 'Unexpected response');
+
+`;
+
+exports[`prefer-equality-assertion > invalid(68): // @ts-check\nimport assert from 'node:assert';\nassert.ok(readStatus() === 200, () => 'Unexpected response'); 2`] = `
+
+Message:
+  1 | // @ts-check
+  2 | import assert from 'node:assert';
+> 3 | assert.ok(readStatus() === 200, () => 'Unexpected response');
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Prefer \`strictEqual\` over \`ok\` with a \`===\` comparison for a clearer failure message.
 
 `;
 

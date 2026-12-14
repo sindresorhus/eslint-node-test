@@ -3,7 +3,13 @@ import {
 	parseSupportedAssertionCall,
 	createContextTracker,
 } from './utils/node-test.js';
-import {isBooleanLiteral, isMemberExpression} from './ast/index.js';
+import {
+	isBooleanLiteral,
+	isLiteral,
+	isMemberExpression,
+	isStringExpression,
+	isUndefinedValue,
+} from './ast/index.js';
 import {
 	isParenthesized,
 	getParenthesizedRange,
@@ -32,6 +38,31 @@ const OPERATOR_TO_METHOD = new Map([
 ]);
 
 const isStrictOperator = operator => operator === '===' || operator === '!==';
+
+function isNullishOperand(node, context) {
+	node = unwrapTypeScriptExpression(node);
+	return node.type === 'Identifier'
+		? isUnshadowedGlobal(node, 'undefined', context)
+		: isLiteral(node, null) || isUndefinedValue(node);
+}
+
+function getComparisonReplacement({operator, left, right}, isStrict, context) {
+	if (isStrict && !isStrictOperator(operator)) {
+		return;
+	}
+
+	// A presence guard gives the failed expression more context than `notStrictEqual(value, undefined)` does.
+	if ((operator === '!==' || operator === '!=') && (isNullishOperand(left, context) || isNullishOperand(right, context))) {
+		return;
+	}
+
+	return OPERATOR_TO_METHOD.get(operator);
+}
+
+function isStringMessage(node, context) {
+	const value = getConstantInitializer(node, context) ?? node;
+	return isStringExpression(unwrapTypeScriptExpression(value));
+}
 
 const isTypeScriptFile = filename => /\.(?:ts|mts|cts|tsx)$/i.test(filename);
 
@@ -139,6 +170,7 @@ const create = context => {
 	// The opt-in offers manual suggestions because a rewrite can change narrowing.
 	// Use the virtual filename for Markdown code blocks and look for `@ts-check` before the first statement in JavaScript.
 	const isTypeChecked = isTypeScriptFile(context.filename)
+		|| sourceCode.parserServices?.program?.getCompilerOptions?.().checkJs === true
 		|| sourceCode.getCommentsBefore(sourceCode.ast.body[0]).some(comment => comment.type === 'Line' && /^\/?\s*@ts-check(?:[\s:]|$)/i.test(comment.value));
 	const {checkPotentiallyNarrowingComparisons} = context.options[0];
 
@@ -153,24 +185,14 @@ const create = context => {
 			return;
 		}
 
-		const [rawArgument] = node.arguments;
+		const [rawArgument, message] = node.arguments;
 		// Unwrap TypeScript casts (`(a === b) as boolean`) so the comparison is still recognized.
 		const argument = rawArgument && unwrapTypeScriptExpression(rawArgument);
 		if (argument?.type !== 'BinaryExpression') {
 			return;
 		}
 
-		if (
-			parsed.isStrict
-			&& (
-				argument.operator === '=='
-				|| argument.operator === '!='
-			)
-		) {
-			return;
-		}
-
-		const replacement = OPERATOR_TO_METHOD.get(argument.operator);
+		const replacement = getComparisonReplacement(argument, parsed.isStrict, context);
 		if (!replacement) {
 			return;
 		}
@@ -200,6 +222,8 @@ const create = context => {
 			isBareNamedImport
 			|| isParenthesized(argument, context)
 			|| sourceCode.getCommentsInside(argument).length > 0
+			// Lazy messages receive different arguments, and explicit nullish messages are validated differently.
+			|| (message && !isStringMessage(message, context))
 			// The replacement is not always equivalent to the operator: `strictEqual`/`notStrictEqual` use `Object.is`, which differs from `===`/`!==` on `NaN` and `±0`, and `equal`/`notEqual` treat `NaN` as equal to itself while `==`/`!=` do not. When an operand would make the rewrite flip the assertion's outcome, it is only reported.
 			|| operandDivergesFromReplacement(argument.operator, argument.left, argument.right, context)
 		) {
@@ -255,7 +279,7 @@ const config = {
 				properties: {
 					checkPotentiallyNarrowingComparisons: {
 						type: 'boolean',
-						description: 'Also report comparisons that may affect type narrowing in TypeScript and `// @ts-check` files.',
+						description: 'Also report comparisons that may affect narrowing in TypeScript and checked JavaScript files.',
 					},
 				},
 				additionalProperties: false,
