@@ -7,10 +7,6 @@ import {
 const typescriptParser = {
 	name: 'typescript',
 	implementation: typescriptEslintParser,
-	mergeParserOptions: options => ({
-		project: [],
-		...options,
-	}),
 };
 
 // Type-aware variant: provides full type information via the TypeScript project service.

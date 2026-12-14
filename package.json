@@ -64,6 +64,7 @@
 	},
 	"devDependencies": {
 		"@babel/code-frame": "^8.0.0",
+		"@types/node": "^22.20.8",
 		"@typescript-eslint/parser": "^8.62.1",
 		"@typescript-eslint/types": "^8.62.1",
 		"enquirer": "^2.4.1",

@@ -46,3 +46,29 @@ import assert from 'node:assert/strict';
 // ✅ (strict mode — `equal` is an alias of `strictEqual`)
 assert.equal(actual, expected);
 ```
+
+## Require `node:assert/strict`
+
+Use ESLint’s [`no-restricted-imports`](https://eslint.org/docs/latest/rules/no-restricted-imports) to enforce the import even when all calls use strict methods.
+
+```js
+{
+	rules: {
+		'no-restricted-imports': [
+			'error',
+			{
+				paths: [
+					'node:assert',
+					'assert',
+					'assert/strict'
+				].map(name => ({
+					name,
+					message: 'Use `node:assert/strict` instead.'
+				}))
+			}
+		]
+	}
+}
+```
+
+ESLint appends the custom message to its default error. Switching imports can change test results. Keep `prefer-strict-assert` enabled for `t.assert` calls.
